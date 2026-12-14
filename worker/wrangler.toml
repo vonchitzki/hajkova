@@ -5,9 +5,10 @@ compatibility_date = "2026-12-01"
 [vars]
 TO_EMAIL = "yuri+hajkova@ninjabot.cz"
 # Must be on a domain verified in Resend (add its DNS records first).
-FROM_EMAIL = "Web Markéta Hájková <formulare@ninjabot.cz>"
-# Comma-separated origins allowed to post. Add the custom domain when it exists.
-ALLOWED_ORIGINS = "https://vonchitzki.github.io"
+FROM_EMAIL = "Web Markéta Hájková <formulare@marketahajkova.com>"
+# Comma-separated origins allowed to post. github.io is only for the preview
+# before the domain points at GitHub Pages; remove it afterwards.
+ALLOWED_ORIGINS = "https://marketahajkova.com,https://www.marketahajkova.com,https://vonchitzki.github.io"
 
 # Secrets (not in this file):
 #   npx wrangler secret put RESEND_API_KEY

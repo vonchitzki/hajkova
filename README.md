@@ -29,9 +29,20 @@ Spam protection, in order: origin allow-list, per-IP rate limit (5/min), a hidde
 
 Setup (once):
 
-1. **Resend**: add and verify the `ninjabot.cz` sending domain (DNS records), create an API key. `FROM_EMAIL` in `worker/wrangler.toml` must use that domain.
-2. **Turnstile**: in the Cloudflare dashboard add a widget for the site's hostname(s) (`vonchitzki.github.io`, later the custom domain). Note the site key and secret key.
-3. **Deploy the worker**:
+1. **Domain → GitHub Pages** (marketahajkova.com is at Namecheap, currently parked). In Namecheap → Advanced DNS, remove the parking records and add:
+   | Type | Host | Value |
+   |---|---|---|
+   | A | @ | 185.199.108.153 |
+   | A | @ | 185.199.109.153 |
+   | A | @ | 185.199.110.153 |
+   | A | @ | 185.199.111.153 |
+   | AAAA | @ | 2606:50c0:8000::153 (and 8001, 8002, 8003) |
+   | CNAME | www | vonchitzki.github.io. |
+
+   Once those resolve, set the custom domain in repo Settings → Pages to `marketahajkova.com` and tick "Enforce HTTPS". Don't set it earlier: GitHub would start redirecting the preview URL to a domain that doesn't serve the site yet. The existing Namecheap email-forwarding MX records can stay.
+2. **Resend**: add the domain `marketahajkova.com` and add the DNS records Resend shows (DKIM TXT `resend._domainkey`, plus MX and SPF TXT on the `send` subdomain) in Namecheap; they don't touch the root MX used for forwarding. Create an API key. `FROM_EMAIL` in `worker/wrangler.toml` is `formulare@marketahajkova.com`; it must stay on a verified domain.
+3. **Turnstile**: in the Cloudflare dashboard add a widget with hostnames `marketahajkova.com`, `www.marketahajkova.com` (and `vonchitzki.github.io` while previewing). Note the site key and secret key.
+4. **Deploy the worker**:
    ```sh
    cd worker
    npx wrangler login
@@ -39,6 +50,8 @@ Setup (once):
    npx wrangler secret put TURNSTILE_SECRET
    npx wrangler deploy
    ```
-4. **Point the site at it**: in `assets/site.js` set `FORM_ENDPOINT` to the worker URL and `TURNSTILE_SITEKEY` to the site key. When the site moves to its own domain, add that origin to `ALLOWED_ORIGINS` in `wrangler.toml` and to the Turnstile widget.
+   It runs at `https://hajkova-forms.<account>.workers.dev`. The domain is not on Cloudflare DNS, so a `forms.marketahajkova.com` route would need the nameservers moved to Cloudflare; workers.dev works fine without that.
+5. **Point the site at it**: in `assets/site.js` set `FORM_ENDPOINT` to the worker URL and `TURNSTILE_SITEKEY` to the site key.
+6. After the domain is live, drop `https://vonchitzki.github.io` from `ALLOWED_ORIGINS` and the Turnstile widget, and redeploy the worker.
 
 Tests: `cd worker && npm test` (mocks Turnstile and Resend).

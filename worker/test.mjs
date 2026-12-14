@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import worker from './src/index.js';
 
-const ORIGIN = 'https://vonchitzki.github.io';
+const ORIGIN = 'https://marketahajkova.com';
 const env = {
-  ALLOWED_ORIGINS: ORIGIN,
+  ALLOWED_ORIGINS: 'https://marketahajkova.com,https://www.marketahajkova.com,https://vonchitzki.github.io',
   TO_EMAIL: 'yuri+hajkova@ninjabot.cz',
   FROM_EMAIL: 'Web <formulare@ninjabot.cz>',
   RESEND_API_KEY: 're_test',
@@ -32,7 +32,7 @@ const form = (over = {}) => {
   const base = {
     'Jméno': 'Jana Nováková', 'E-mail': 'jana@example.cz', 'Datum svatby': '2027-06-12',
     'Představa o šatech': 'Dlouhé, krajka,\nbez rukávů', Souhlas: 'ano',
-    _hp: '', _t: String(Date.now() - 20000), _form: 'bridal', _page: 'https://vonchitzki.github.io/hajkova/kontakt.html',
+    _hp: '', _t: String(Date.now() - 20000), _form: 'bridal', _page: 'https://marketahajkova.com/kontakt.html',
     'cf-turnstile-response': 'tok', ...over,
   };
   for (const [k, v] of Object.entries(base)) if (v !== undefined) f.append(k, v);
