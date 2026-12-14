@@ -43,7 +43,7 @@ Site pages: Homepage (index.html), Bridal (svatebni.html), Collections (kolekce.
 
 ## Evidence on Hand
 
-- Real content delivered 2026-12-14 in the designer's Google Drive folder "Web" (Homepage, Bridal/Real brides, Collections: Urban 2026, Fragile Matter 2025, Personal Record 2024, The Menu 2023, About, Contact, Press). Texts are used verbatim (Czech and English as supplied); photographs live in `assets/img/`. Press list ("Mentioned in"): Vogue Czechoslovakia, Dolce Vita, Harper's Bazaar, Elle, Cosmopolitan, Marianne, Blumenhaus, Luxury Guide, Grade; no logo files yet, so the names are typeset. Contact: studiomarketahajkova@gmail.com, Melantrichova 970/17, Prague.
+- Real content delivered 2026-12-14 in the designer's Google Drive folder "Web" (Homepage, Bridal/Real brides, Collections: Urban 2026, Fragile Matter 2025, Personal Record 2024, The Menu 2023, About, Contact, Press). Texts are used verbatim (Czech and English as supplied); photographs live in `assets/img/`. Press list ("Mentioned in"): Vogue Czechoslovakia, Dolce Vita, Harper's Bazaar, Elle, Cosmopolitan, Marianne, Blumenhaus, Luxury Guide, Grade; official logos in `assets/press/` except Grade (typeset until supplied). Contact: studiomarketahajkova@gmail.com, Melantrichova 970/17, Prague.
 - Still missing: logo file, press logo files content for the empty Bridal subfolders (Styles, Shop, Rental).
 - No testimonials, prices, or client names exist; none may be invented.
 
