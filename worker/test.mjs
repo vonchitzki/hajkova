@@ -1,4 +1,4 @@
-// node worker/test.mjs — exercises the worker with mocked Turnstile and Resend.
+// npm test (node worker/test.mjs) — exercises the worker with mocked Turnstile and Resend.
 import assert from 'node:assert/strict';
 import worker from './src/index.js';
 
@@ -39,7 +39,7 @@ const form = (over = {}) => {
   return f;
 };
 const post = (body, origin = ORIGIN, headers = {}) =>
-  worker.fetch(new Request('https://w.example/', { method: 'POST', body, headers: { Origin: origin, ...headers } }), env);
+  worker.fetch(new Request('https://marketahajkova.com/api/form', { method: 'POST', body, headers: { Origin: origin, ...headers } }), env);
 const json = async (r) => [r.status, await r.json()];
 
 // happy path
@@ -77,15 +77,15 @@ assert.equal(sent.length, 0);
 assert.equal((await post(form(), 'https://evil.example')).status, 403);
 assert.deepEqual(await json(await post(form({ _form: 'x' }))), [400, { ok: false, error: 'form' }]);
 assert.deepEqual(await json(await post(form({ 'E-mail': 'nope' }))), [400, { ok: false, error: 'email' }]);
-assert.equal((await worker.fetch(new Request('https://w.example/'), env)).status, 405);
+assert.equal((await worker.fetch(new Request('https://marketahajkova.com/api/form'), env)).status, 405);
 
 // CORS preflight
-const pre = await worker.fetch(new Request('https://w.example/', { method: 'OPTIONS', headers: { Origin: ORIGIN } }), env);
+const pre = await worker.fetch(new Request('https://marketahajkova.com/api/form', { method: 'OPTIONS', headers: { Origin: ORIGIN } }), env);
 assert.equal(pre.status, 204);
 assert.equal(pre.headers.get('Access-Control-Allow-Origin'), ORIGIN);
 
 // rate limit binding
-const limited = await worker.fetch(new Request('https://w.example/', { method: 'POST', body: form(), headers: { Origin: ORIGIN } }), { ...env, RATE_LIMITER: { limit: async () => ({ success: false }) } });
+const limited = await worker.fetch(new Request('https://marketahajkova.com/api/form', { method: 'POST', body: form(), headers: { Origin: ORIGIN } }), { ...env, RATE_LIMITER: { limit: async () => ({ success: false }) } });
 assert.equal(limited.status, 429);
 
 // Resend failure surfaces as 502
@@ -93,5 +93,9 @@ resendStatus = 500;
 const origErr = console.error; console.error = () => {};
 assert.deepEqual(await json(await post(form())), [502, { ok: false, error: 'send' }]);
 console.error = origErr;
+
+// everything else goes to the static assets
+const assetHit = await worker.fetch(new Request('https://marketahajkova.com/kontakt.html'), { ...env, ASSETS: { fetch: async (r) => new Response('asset ' + new URL(r.url).pathname) } });
+assert.equal(await assetHit.text(), 'asset /kontakt.html');
 
 console.log('all worker tests passed');

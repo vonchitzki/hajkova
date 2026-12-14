@@ -81,7 +81,7 @@
   /* forms: validate in place, then POST to the form sender (worker/) which emails
      the reply. Spam guards: honeypot, minimum fill time, Cloudflare Turnstile.
      With FORM_ENDPOINT empty the forms fall back to the visitor's mail app. */
-  var FORM_ENDPOINT='';      /* e.g. https://hajkova-forms.<account>.workers.dev */
+  var FORM_ENDPOINT='/api/form';  /* worker/src/index.js, same origin */
   var TURNSTILE_SITEKEY='';  /* Cloudflare Turnstile site key */
   var shownAt=Date.now();
   var useApi=!!(FORM_ENDPOINT&&TURNSTILE_SITEKEY);

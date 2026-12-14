@@ -1,6 +1,7 @@
-/* Form sender for marketahajkova site forms.
+/* Marketa Hajkova site worker.
  *
- * Receives POSTs from the site's forms (multipart/form-data), drops spam and
+ * Static files are served from the assets binding; only /api/form runs here.
+ * It receives POSTs from the site's forms (multipart/form-data), drops spam and
  * emails the reply to TO_EMAIL through Resend.
  *
  * Spam layers, cheapest first:
@@ -26,6 +27,10 @@ const META = new Set(['_hp', '_t', '_form', '_page', 'cf-turnstile-response', 'S
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname !== '/api/form') {
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+    }
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
     const okOrigin = allowed.includes(origin);
