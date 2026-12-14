@@ -66,6 +66,78 @@
     update();
   });
 
+  /* contact page: bridal intake or general enquiry */
+  var choice=$$('.choice input');
+  if(choice.length){
+    var show=function(kind){
+      var b=$('#form-bridal'),g=$('#form-general');
+      b.hidden=kind!=='bridal';g.hidden=kind==='bridal';
+      $$('.cp-form .sent').forEach(function(s){s.hidden=true;});
+    };
+    choice.forEach(function(r){r.addEventListener('change',function(){if(r.checked)show(r.value);});});
+    if(/^#(dotaz|jiny-dotaz)$/.test(location.hash)){choice[1].checked=true;show('general');}
+  }
+
+  /* forms: validate in place, then hand the message to the visitor's mail app.
+     Set data-endpoint on a form to POST to a form service instead. */
+  var MSG={
+    valueMissing:'Toto pole prosím vyplňte.',
+    typeMismatch:{email:'Zkontrolujte prosím e-mailovou adresu.',url:'Odkaz by měl začínat https://'},
+    consent:'Bez souhlasu vám nemohu odpovědět.'
+  };
+  var msgFor=function(el){
+    if(el.type==='checkbox')return MSG.consent;
+    if(el.validity.valueMissing)return MSG.valueMissing;
+    if(el.validity.typeMismatch)return MSG.typeMismatch[el.type]||MSG.valueMissing;
+    return el.validationMessage;
+  };
+  var errEl=function(el){return document.getElementById(el.id+'-err');};
+  var check=function(el){
+    var bad=!el.checkValidity(),err=errEl(el);
+    el.setAttribute('aria-invalid',bad?'true':'false');
+    if(err){err.textContent=bad?msgFor(el):'';err.hidden=!bad;}
+    return !bad;
+  };
+  $$('form[data-mail]').forEach(function(form){
+    var ctl=$$('input,textarea,select',form).filter(function(el){return el.willValidate;});
+    ctl.forEach(function(el){
+      el.addEventListener('blur',function(){if(el.value||el.getAttribute('aria-invalid')==='true')check(el);});
+      el.addEventListener('input',function(){if(el.getAttribute('aria-invalid')==='true')check(el);});
+      el.addEventListener('change',function(){if(el.type==='checkbox')check(el);});
+    });
+    var sent=form.parentElement.querySelector('.sent');
+    form.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var firstBad=null;
+      ctl.forEach(function(el){if(!check(el)&&!firstBad)firstBad=el;});
+      if(firstBad){firstBad.focus();return;}
+      var lines=[],name='';
+      $$('input,textarea,select',form).forEach(function(el){
+        if(!el.name||el.type==='checkbox'||!el.value.trim())return;
+        var label=form.querySelector('label[for="'+el.id+'"]');
+        var key=label?label.childNodes[0].textContent.trim():el.name;
+        if(/jméno/i.test(key))name=el.value.trim();
+        lines.push(key+': '+(el.type==='date'?el.value.split('-').reverse().join('. '):el.value.trim()));
+      });
+      var subject=form.getAttribute('data-subject')+(name?' – '+name:'');
+      var endpoint=form.getAttribute('data-endpoint');
+      var done=function(){
+        if(!sent)return;
+        form.hidden=true;sent.hidden=false;sent.focus();
+      };
+      if(endpoint){
+        fetch(endpoint,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}}).then(done,function(){window.location.href='mailto:'+form.getAttribute('data-mail');});
+      }else{
+        window.location.href='mailto:'+form.getAttribute('data-mail')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n\n'));
+        done();
+      }
+    });
+    if(sent){
+      var again=sent.querySelector('[data-again]');
+      if(again)again.addEventListener('click',function(){sent.hidden=true;form.hidden=false;var f=$('input,textarea',form);if(f)f.focus();});
+    }
+  });
+
   /* photo viewer for grids: full, uncropped photograph on white */
   var viewer=$('#viewer');
   if(viewer&&typeof viewer.showModal==='function'){

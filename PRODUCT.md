@@ -31,20 +31,20 @@ Site pages: Homepage (index.html), Bridal (svatebni.html), Collections (kolekce.
 - Copy language: Czech first (user's choice, 2026-10-27), with structure ready for an English version later (`lang` attribute, no text baked into images, labels centralized).
 - Palette is pinned by the user: white, black, beige, grey only. No accent color.
 - Visual register pinned by the user: minimalist, clean, nothing that reads as generated. References the user prefers: hanavaltova.com and nature-store-1.webflow.io.
-- Contact form: static markup only, no backend yet (undecided: form handler/service).
+- Contact page carries a bridal intake form (contact details, wedding date and place, the dress idea, inspiration link, how they found her, consent) and a general enquiry form; no backend yet, so submit opens a pre-filled e-mail (data-endpoint switches to a form service).
 - Gallery: horizontal scroll with previous/next arrows, must also work by touch and keyboard.
 - Media carousel: logos only, no claims text.
 
 ## Brand Commitments
 
 - Name and logotype: "Marketa Hajkova" (set in the site's type; no logo file exists yet).
-- Instagram is the one social channel shown (URL undecided, placeholder `#`).
+- Instagram is the one social channel shown: @hajkovamarketa (https://www.instagram.com/hajkovamarketa/).
 - User-pinned references and palette above are binding.
 
 ## Evidence on Hand
 
 - Real content delivered 2026-12-14 in the designer's Google Drive folder "Web" (Homepage, Bridal/Real brides, Collections: Urban 2026, Fragile Matter 2025, Personal Record 2024, The Menu 2023, About, Contact, Press). Texts are used verbatim (Czech and English as supplied); photographs live in `assets/img/`. Press list ("Mentioned in"): Vogue Czechoslovakia, Dolce Vita, Harper's Bazaar, Elle, Cosmopolitan, Marianne, Blumenhaus, Luxury Guide, Grade; no logo files yet, so the names are typeset. Contact: studiomarketahajkova@gmail.com, Melantrichova 970/17, Prague.
-- Still missing: logo file, press logo files, Instagram URL, content for the empty Bridal subfolders (Styles, Shop, Rental).
+- Still missing: logo file, press logo files content for the empty Bridal subfolders (Styles, Shop, Rental).
 - No testimonials, prices, or client names exist; none may be invented.
 
 ## Product Principles
