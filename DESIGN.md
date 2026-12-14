@@ -250,6 +250,9 @@ Three equal portrait panels on Black, fixed, calc(100svh - 53px) tall (min 480px
 ### Logotype (signature)
 "Marketa Hajkova" in Bebas Neue 400 uppercase at letter-spacing 0 and line-height 1, the one use of the logotype face besides its monogram. It lives on the bar: 26px centered in the nav (22px below 860px), 24px in the footer in Ink on Paper. It never appears over a photograph. The "MH" monogram on the mobile menu sheet is the same face at 64px in Line, decorative and aria-hidden.
 
+### Inner pages
+Every page shares `assets/site.css` and `assets/site.js`. Inner pages (body.inner) start with the nav bar sticky at the top (a Line hairline appears under it once content scrolls beneath) and a centered head: Pinyon Script title at clamp(52px,6vw,88px), optional Jost caps line in Grey (year, back link), optional Cormorant lede. Collection pages add a prose block (bilingual texts in two columns, Czech in Text soft, English in Grey) and a masonry of matted photographs at their natural aspect ratio (`.mat.natural`, 3 columns, 2 below 860px). A tap opens the viewer: a full-screen White dialog with the uncropped photograph, counter, circular arrows, Esc/arrow keys and swipe. The collection index and About reuse the plate.
+
 ### Media Band (signature)
 A gutter-inset band ruled top and bottom in Line, 36px above and 40px below, headed "Media" in Title type (Pinyon Script 36px) in Grey, centered, 26px above the track. Logos are SVG wordmarks rendered through `filter: grayscale(1)` at 78% opacity, clamp(22px, 2.2vw, 30px) tall, with clamp(32px, 4.5vw, 80px) of air each side, running in a 44s linear marquee of a duplicated list, paused on hover; each logo goes to full opacity on hover. Under reduced motion the duplicate list is hidden and the band becomes a plain horizontal scroll. The logos shipped are public-domain placeholders, not the designer's press list.
 
