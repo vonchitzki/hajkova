@@ -300,6 +300,11 @@ main,.footer{position:relative;z-index:1;background:var(--white)}
 .check input[aria-invalid=true]{border-color:var(--ink)}
 .sent{text-align:center;padding:40px 0 10px}
 .sent:focus{outline:none}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ts:empty{display:none}
+.ts{margin:8px 0}
+.form-err{margin:0 0 12px}
+.submit:disabled{opacity:.6;cursor:progress}
 .sent .title{font-size:clamp(52px,5vw,72px);margin:0 0 18px}
 .sent p{margin:0 auto 14px;max-width:36ch;color:var(--soft)}
 .sent .sent-alt{color:var(--grey);font-size:16px;margin-bottom:34px}

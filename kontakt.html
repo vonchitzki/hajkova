@@ -60,7 +60,7 @@
         <label><input type="radio" name="kind" value="bridal" checked><span>svatební šaty</span></label>
         <label><input type="radio" name="kind" value="general"><span>jiný dotaz</span></label>
       </div>
-      <form class="intake" id="form-bridal" action="#" method="post" data-mail="studiomarketahajkova@gmail.com" data-subject="Poptávka svatebních šatů" novalidate>
+      <form class="intake" id="form-bridal" data-form="bridal" action="#" method="post" data-mail="studiomarketahajkova@gmail.com" data-subject="Poptávka svatebních šatů" novalidate>
         <fieldset>
           <legend class="caps">Vy</legend>
           <div class="fields">
@@ -88,7 +88,7 @@
         <p class="err caps" id="b-consent-err" hidden></p>
         <button class="submit caps" type="submit">Odeslat poptávku</button>
       </form>
-      <form class="intake" id="form-general" action="#" method="post" data-mail="studiomarketahajkova@gmail.com" data-subject="Zpráva z webu" novalidate hidden>
+      <form class="intake" id="form-general" data-form="general" action="#" method="post" data-mail="studiomarketahajkova@gmail.com" data-subject="Zpráva z webu" novalidate hidden>
         <div class="fields">
           <div class="field wide"><label class="caps" for="g-name">Jméno</label><input id="g-name" name="Jméno" type="text" autocomplete="name" required aria-describedby="g-name-err"><p class="err caps" id="g-name-err" hidden></p></div>
           <div class="field wide"><label class="caps" for="g-email">E-mail</label><input id="g-email" name="E-mail" type="email" autocomplete="email" required aria-describedby="g-email-err"><p class="err caps" id="g-email-err" hidden></p></div>
@@ -100,8 +100,9 @@
       </form>
       <div class="sent" hidden tabindex="-1">
         <p class="title">děkuji</p>
-        <p>Ve vašem e-mailovém programu se otevřela předvyplněná zpráva. Zkontrolujte ji a odešlete.</p>
-        <p class="sent-alt">Neotevřelo se nic? Napište přímo na <a href="mailto:studiomarketahajkova@gmail.com">studiomarketahajkova@gmail.com</a>.</p>
+        <p data-via="post" hidden>Zpráva odešla. Ozvu se vám co nejdříve.</p>
+        <p data-via="mail">Ve vašem e-mailovém programu se otevřela předvyplněná zpráva. Zkontrolujte ji a odešlete.</p>
+        <p class="sent-alt" data-via="mail">Neotevřelo se nic? Napište přímo na <a href="mailto:studiomarketahajkova@gmail.com">studiomarketahajkova@gmail.com</a>.</p>
         <button class="link caps" type="button" data-again>Upravit zprávu</button>
       </div>
     </section>

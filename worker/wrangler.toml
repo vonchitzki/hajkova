@@ -1,0 +1,22 @@
+name = "hajkova-forms"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+TO_EMAIL = "yuri+hajkova@ninjabot.cz"
+# Must be on a domain verified in Resend (add its DNS records first).
+FROM_EMAIL = "Web Markéta Hájková <formulare@ninjabot.cz>"
+# Comma-separated origins allowed to post. Add the custom domain when it exists.
+ALLOWED_ORIGINS = "https://vonchitzki.github.io"
+
+# Secrets (not in this file):
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put TURNSTILE_SECRET
+
+# 5 submissions per minute per IP.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60

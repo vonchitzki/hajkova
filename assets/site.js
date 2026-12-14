@@ -78,8 +78,28 @@
     if(/^#(dotaz|jiny-dotaz)$/.test(location.hash)){choice[1].checked=true;show('general');}
   }
 
-  /* forms: validate in place, then hand the message to the visitor's mail app.
-     Set data-endpoint on a form to POST to a form service instead. */
+  /* forms: validate in place, then POST to the form sender (worker/) which emails
+     the reply. Spam guards: honeypot, minimum fill time, Cloudflare Turnstile.
+     With FORM_ENDPOINT empty the forms fall back to the visitor's mail app. */
+  var FORM_ENDPOINT='';      /* e.g. https://hajkova-forms.<account>.workers.dev */
+  var TURNSTILE_SITEKEY='';  /* Cloudflare Turnstile site key */
+  var shownAt=Date.now();
+  var useApi=!!(FORM_ENDPOINT&&TURNSTILE_SITEKEY);
+  var tsQueue=[];
+  var tsRender=function(form){
+    var box=form.querySelector('.ts');
+    form._ts=window.turnstile.render(box,{sitekey:TURNSTILE_SITEKEY,appearance:'interaction-only',language:'cs',theme:'light'});
+  };
+  if(useApi&&$('form[data-mail]')){
+    window.onTurnstileLoad=function(){tsQueue.forEach(tsRender);tsQueue=null;};
+    var tsScript=document.createElement('script');
+    tsScript.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+    tsScript.async=true;tsScript.defer=true;
+    document.head.appendChild(tsScript);
+  }
+  var hidden=function(form,name,value){
+    var i=document.createElement('input');i.type='hidden';i.name=name;i.value=value;form.appendChild(i);return i;
+  };
   var MSG={
     valueMissing:'Toto pole prosím vyplňte.',
     typeMismatch:{email:'Zkontrolujte prosím e-mailovou adresu.',url:'Odkaz by měl začínat https://'},
@@ -106,6 +126,25 @@
       el.addEventListener('change',function(){if(el.type==='checkbox')check(el);});
     });
     var sent=form.parentElement.querySelector('.sent');
+    var btn=form.querySelector('.submit');
+    var formErr=document.createElement('p');
+    formErr.className='err caps form-err';formErr.setAttribute('role','alert');formErr.hidden=true;
+    btn.parentNode.insertBefore(formErr,btn);
+    if(useApi){
+      /* honeypot: off-screen field people never see, bots fill in */
+      var trap=document.createElement('div');
+      trap.className='hp';trap.setAttribute('aria-hidden','true');
+      trap.innerHTML='<label>Nechte prázdné <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label>'; /* static markup */
+      form.appendChild(trap);
+      hidden(form,'_t',String(shownAt));
+      hidden(form,'_form',form.getAttribute('data-form')||'home');
+      hidden(form,'_page',location.href.split('#')[0]);
+      var box=document.createElement('div');box.className='ts';
+      btn.parentNode.insertBefore(box,formErr);
+      if(tsQueue)tsQueue.push(form);else tsRender(form);
+    }
+    var fail=function(text){formErr.textContent=text;formErr.hidden=false;};
+    var busy=function(on){btn.disabled=on;form.setAttribute('aria-busy',on?'true':'false');};
     form.addEventListener('submit',function(ev){
       ev.preventDefault();
       var firstBad=null;
@@ -120,16 +159,34 @@
         lines.push(key+': '+(el.type==='date'?el.value.split('-').reverse().join('. '):el.value.trim()));
       });
       var subject=form.getAttribute('data-subject')+(name?' – '+name:'');
-      var endpoint=form.getAttribute('data-endpoint');
-      var done=function(){
+      var done=function(via){
         if(!sent)return;
+        $$('[data-via]',sent).forEach(function(p){p.hidden=p.getAttribute('data-via')!==via;});
+        var again=sent.querySelector('[data-again]');
+        if(again)again.textContent=via==='post'?'Napsat další zprávu':'Upravit zprávu';
         form.hidden=true;sent.hidden=false;sent.focus();
       };
-      if(endpoint){
-        fetch(endpoint,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}}).then(done,function(){window.location.href='mailto:'+form.getAttribute('data-mail');});
+      formErr.hidden=true;
+      if(useApi){
+        var token=window.turnstile&&form._ts!==undefined?window.turnstile.getResponse(form._ts):'';
+        if(!token){fail('Probíhá ověření proti spamu, zkuste to prosím za okamžik znovu.');return;}
+        busy(true);
+        fetch(FORM_ENDPOINT,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}})
+          .then(function(r){return r.json().catch(function(){return {ok:false};}).then(function(j){return {status:r.status,ok:r.ok&&j.ok,error:j.error};});})
+          .then(function(res){
+            busy(false);
+            window.turnstile.reset(form._ts);
+            if(res.ok){form.reset();done('post');return;}
+            if(res.error==='captcha')fail('Ověření proti spamu se nepovedlo. Zkuste to prosím znovu.');
+            else if(res.status===429)fail('Příliš mnoho zpráv najednou. Zkuste to prosím za minutu.');
+            else fail('Zprávu se nepodařilo odeslat. Zkuste to prosím znovu, nebo napište na '+form.getAttribute('data-mail')+'.');
+          },function(){
+            busy(false);
+            fail('Zprávu se nepodařilo odeslat. Zkontrolujte připojení, nebo napište na '+form.getAttribute('data-mail')+'.');
+          });
       }else{
         window.location.href='mailto:'+form.getAttribute('data-mail')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n\n'));
-        done();
+        done('mail');
       }
     });
     if(sent){
