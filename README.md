@@ -6,13 +6,18 @@ Homepage structure (hero, fonts, image mats and navigation modelled on alexandra
 
 The three exploratory options that led to this page are kept in `options/` (runway, lookbook, atelier) for reference and can be deleted.
 
-## Placeholders to replace before launch
+## Pages and content
 
-- **Photography**: every image is an Unsplash stock URL marked with an HTML comment. Replace with the designer's own photographs (hero: six portrait photographs, two per panel, the middle panel's first photo is the one shown on mobile; plates: 4:5; gallery: 4:5).
-- **Media logos**: `assets/media/*.svg` are public-domain wordmarks downloaded from Wikimedia Commons (Vogue, Elle, Harper's Bazaar, Marie Claire, Cosmopolitan, Glamour). They are layout placeholders, not confirmed features. Replace with the real press list; keep each logo as a monochrome SVG around 30px tall.
-- **Gallery captions**: each caption names the outlet the image appeared in; set them from the real press images.
+Pages: `index.html`, `svatebni.html` (Real brides), `kolekce.html` plus `kolekce-urban.html`, `kolekce-fragile-matter.html`, `kolekce-personal-record.html`, `kolekce-the-menu.html`, `o-mne.html`, `kontakt.html`. Shared styles and behaviour: `assets/site.css`, `assets/site.js`.
+
+All texts and photographs come from the designer's Google Drive folder "Web" (2026-12-14) and are used as supplied. Photographs are resized copies in `assets/img/<page>/` at 900px and 1800px on the long edge (`name-900.jpg`, `name-1800.jpg`).
+
+## Still to supply before launch
+
+- **Logo**: the homepage text in Drive asks "LOGO??"; the name is still set in Bebas Neue.
+- **Press logos**: the "Mentioned in" band typesets the nine outlet names until logo files exist.
+- **Bridal subfolders** Styles, Shop and Rental are empty in Drive, so no pages were made for them.
 - **Instagram link**: all Instagram links point to `#`.
-- **Page links**: Domů, O mně and the section links point to `#`; wire them to the real pages.
 - **Contact form**: static markup only. Connect `action` to a form handler before launch.
-- **Fonts**: the reference site's faces (ITC Kabel, Nicolas Cochin, Shelley Script) are commercial; the Google Fonts above are free stand-ins. License the originals if wanted. The logotype stays in Bebas Neue by choice.
-- **Copy**: Czech draft copy; review with the designer. The `lang` attribute and centralized labels make an English version straightforward.
+- **Fonts**: the reference site's faces (ITC Kabel, Nicolas Cochin, Shelley Script) are commercial; the Google Fonts are free stand-ins.
+- **Fragile Matter** photographs in Drive are only 495x774 px; larger files would look sharper.
