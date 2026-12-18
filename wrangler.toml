@@ -27,12 +27,13 @@ custom_domain = true
 
 [vars]
 TO_EMAIL = "yuri+hajkova@ninjabot.cz"
-# Must be on a domain verified in Resend.
-FROM_EMAIL = "Web Markéta Hájková <formulare@marketahajkova.com>"
+# Must be on a sending domain verified in Lettr.
+FROM_EMAIL = "hi@marketahajkova.com"
+FROM_NAME = "Markéta Hájková – web"
 ALLOWED_ORIGINS = "https://marketahajkova.com,https://www.marketahajkova.com"
 
 # Secrets (not in this file):
-#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put LETTR_API_KEY
 #   npx wrangler secret put TURNSTILE_SECRET
 
 # 5 form submissions per minute per IP.

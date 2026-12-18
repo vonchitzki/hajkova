@@ -2,7 +2,7 @@
  *
  * Static files are served from the assets binding; only /api/form runs here.
  * It receives POSTs from the site's forms (multipart/form-data), drops spam and
- * emails the reply to TO_EMAIL through Resend.
+ * emails the reply to TO_EMAIL through Lettr (https://lettr.com).
  *
  * Spam layers, cheapest first:
  *   1. Origin allow-list (ALLOWED_ORIGINS)
@@ -108,19 +108,23 @@ export default {
       `Odpovědí na tento e-mail píšete přímo odesílateli (${email}).`,
     ].filter(Boolean).join('\n\n');
 
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://app.lettr.com/api/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${env.LETTR_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: env.FROM_EMAIL,
+        from_name: env.FROM_NAME,
         to: [env.TO_EMAIL],
         reply_to: email,
+        reply_to_name: name,
         subject: `${FORMS[formId]} – ${name}`,
         text,
+        tag: `form-${formId}`,
+        options: { transactional: true, open_tracking: false, click_tracking: false },
       }),
     }).catch(() => null);
     if (!res || !res.ok) {
-      console.error('resend failed', res && res.status, res && (await res.text().catch(() => '')));
+      console.error('lettr failed', res && res.status, res && (await res.text().catch(() => '')));
       return reply(502, { ok: false, error: 'send' });
     }
     return reply(200, { ok: true });
