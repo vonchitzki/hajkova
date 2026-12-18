@@ -1,4 +1,4 @@
-// npm test (node worker/test.mjs) — exercises the worker with mocked Turnstile and Resend.
+// npm test (node worker/test.mjs) — exercises the worker with mocked Turnstile and Lettr.
 import assert from 'node:assert/strict';
 import worker from './src/index.js';
 
@@ -6,23 +6,24 @@ const ORIGIN = 'https://marketahajkova.com';
 const env = {
   ALLOWED_ORIGINS: 'https://marketahajkova.com,https://www.marketahajkova.com,https://vonchitzki.github.io',
   TO_EMAIL: 'yuri+hajkova@ninjabot.cz',
-  FROM_EMAIL: 'Web <formulare@ninjabot.cz>',
-  RESEND_API_KEY: 're_test',
+  FROM_EMAIL: 'hi@marketahajkova.com',
+  FROM_NAME: 'Web',
+  LETTR_API_KEY: 'lttr_test',
   TURNSTILE_SECRET: 'secret',
 };
 
 let sent = [];
 let captchaOk = true;
-let resendStatus = 200;
+let sendStatus = 200;
 globalThis.fetch = async (url, init) => {
   if (String(url).includes('turnstile')) {
     assert.equal(init.body.get('secret'), 'secret');
     return new Response(JSON.stringify({ success: captchaOk && init.body.get('response') === 'tok' }));
   }
-  if (String(url).includes('resend')) {
-    assert.equal(init.headers.Authorization, 'Bearer re_test');
+  if (String(url) === 'https://app.lettr.com/api/emails') {
+    assert.equal(init.headers.Authorization, 'Bearer lttr_test');
     sent.push(JSON.parse(init.body));
-    return new Response('{}', { status: resendStatus });
+    return new Response('{}', { status: sendStatus });
   }
   throw new Error('unexpected fetch ' + url);
 };
@@ -48,6 +49,8 @@ assert.deepEqual(await json(await post(form())), [200, { ok: true }]);
 assert.equal(sent.length, 1);
 assert.deepEqual(sent[0].to, ['yuri+hajkova@ninjabot.cz']);
 assert.equal(sent[0].reply_to, 'jana@example.cz');
+assert.equal(sent[0].from, 'hi@marketahajkova.com');
+assert.deepEqual(sent[0].options, { transactional: true, open_tracking: false, click_tracking: false });
 assert.equal(sent[0].subject, 'Poptávka svatebních šatů – Jana Nováková');
 assert.match(sent[0].text, /Představa o šatech:\nDlouhé, krajka,\nbez rukávů/);
 assert.doesNotMatch(sent[0].text, /cf-turnstile|_hp|_t:/);
@@ -88,8 +91,8 @@ assert.equal(pre.headers.get('Access-Control-Allow-Origin'), ORIGIN);
 const limited = await worker.fetch(new Request('https://marketahajkova.com/api/form', { method: 'POST', body: form(), headers: { Origin: ORIGIN } }), { ...env, RATE_LIMITER: { limit: async () => ({ success: false }) } });
 assert.equal(limited.status, 429);
 
-// Resend failure surfaces as 502
-resendStatus = 500;
+// provider failure surfaces as 502
+sendStatus = 500;
 const origErr = console.error; console.error = () => {};
 assert.deepEqual(await json(await post(form())), [502, { ok: false, error: 'send' }]);
 console.error = origErr;

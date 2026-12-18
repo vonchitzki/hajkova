@@ -32,10 +32,10 @@ The site runs on **Cloudflare Workers** at https://marketahajkova.com (`www.` re
 
 ## Form sender
 
-All three forms (bridal intake and general enquiry on `/kontakt`, the short form on the homepage) POST to `/api/form` (`worker/src/index.js`), which emails each reply to **yuri+hajkova@ninjabot.cz** through [Resend](https://resend.com) from `formulare@marketahajkova.com`. The email's Reply-To is the visitor's address, so replying answers them directly.
+All three forms (bridal intake and general enquiry on `/kontakt`, the short form on the homepage) POST to `/api/form` (`worker/src/index.js`), which emails each reply to **yuri+hajkova@ninjabot.cz** through [Lettr](https://lettr.com) from `hi@marketahajkova.com`. The email's Reply-To is the visitor's address, so replying answers them directly.
 
 Spam protection, in order: origin allow-list, per-IP rate limit (5/min), a hidden honeypot field, a minimum fill time of 3 s, and [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) verified on the server. Turnstile runs in `interaction-only` mode, so most visitors never see a challenge. Bots caught by the honeypot or timing get a fake success.
 
-Config: `TO_EMAIL`, `FROM_EMAIL`, `ALLOWED_ORIGINS` in `wrangler.toml`; secrets `RESEND_API_KEY` and `TURNSTILE_SECRET` via `npx wrangler secret put`; the Turnstile site key in `assets/site.js` (`TURNSTILE_SITEKEY`). The sending domain must stay verified in Resend (its DKIM/SPF/MX records live on Cloudflare DNS, DNS-only).
+Config: `TO_EMAIL`, `FROM_EMAIL`, `ALLOWED_ORIGINS` in `wrangler.toml`; secrets `LETTR_API_KEY` and `TURNSTILE_SECRET` via `npx wrangler secret put`; the Turnstile site key in `assets/site.js` (`TURNSTILE_SITEKEY`). The sending domain must stay verified in Lettr (its DKIM/SPF/DMARC records live on Cloudflare DNS, DNS-only). Open and click tracking are off: the emails are plain text.
 
-Tests: `npm test` (mocks Turnstile and Resend).
+Tests: `npm test` (mocks Turnstile and Lettr).
