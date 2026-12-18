@@ -1,0 +1,44 @@
+name = "marketahajkova"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Static site: scripts/stage.sh copies the public files into _site/.
+[build]
+command = "sh scripts/stage.sh"
+
+[assets]
+directory = "./_site"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# Clean URLs: /kontakt serves kontakt.html (and /kontakt.html redirects to it).
+html_handling = "auto-trailing-slash"
+# Only the form endpoint runs code; every other request is a free static-asset hit.
+run_worker_first = ["/api/*"]
+
+# www is attached too so it gets a certificate; a zone redirect rule sends it to the apex.
+[[routes]]
+pattern = "marketahajkova.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.marketahajkova.com"
+custom_domain = true
+
+[vars]
+TO_EMAIL = "yuri+hajkova@ninjabot.cz"
+# Must be on a domain verified in Resend.
+FROM_EMAIL = "Web Markéta Hájková <formulare@marketahajkova.com>"
+ALLOWED_ORIGINS = "https://marketahajkova.com,https://www.marketahajkova.com"
+
+# Secrets (not in this file):
+#   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put TURNSTILE_SECRET
+
+# 5 form submissions per minute per IP.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60

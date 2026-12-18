@@ -1,3 +1,6 @@
 .impeccable/review/
 .impeccable/build/
 .DS_Store
+_site/
+node_modules/
+.wrangler/
